@@ -1,0 +1,33 @@
+# Zephyr / CMake build folders
+build/
+build_*/
+**/build/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+.ninja_deps
+.ninja_log
+build.ninja
+
+# Compilation artifacts
+*.o
+*.a
+*.elf
+*.bin
+*.hex
+*.map
+*.log
+*.obj
+*.d
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store

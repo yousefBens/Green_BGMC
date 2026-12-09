@@ -1,0 +1,43 @@
+west build -p always -b frdm_mcxa156 -- -DDTC_OVERLAY_FILE=boards/frdm_mcxa156.overlay
+
+
+west flash
+python -m serial.tools.miniterm "/dev/ttyACM0" 115200
+
+========================================================================================================================
+
+# if you use a specific .conf to your board you ca add a file .conf in boards folder and mention this path in the buil command
+west build -p always -b zest_core_stm32l4a6rg -- -DDTC_OVERLAY_FILE=boards/zest_core_stm32l4a6rg.overlay -- -DEXTRA_CONF_FILE=boards/zest_core_stm32l4a6rg.conf
+
+# open jlink to do connect
+/opt/SEGGER/JLink_V878/JLinkExe
+
+
+
+west flash -r jlink
+source ../../.venv/bin/activate
+
+
+# (une seule fois) clé SSH + config globale
+ssh-keygen -t ed25519 -C "youssef.ben73@gmail.com"
+eval "$(ssh-agent -s)"; ssh-add ~/.ssh/id_ed25519
+# -> ajouter ~/.ssh/id_ed25519.pub dans GitHub
+git config --global user.name "yousefBens"
+git config --global user.email "youssef.ben73@gmail.com"
+git config --global init.defaultBranch main
+
+# nouveau projetwest build -p always -b zest_core_stm32h753zi -- -DDTC_OVERLAY_FILE=boards/zest_core_stm32h753zi.overlay
+cd /chemin/projet
+git init
+git branch -M main
+git add .
+git commit -m "feat: initial commit"
+git remote add origin git@github.com:<TonCompte>/<NomRepo>.git
+git push -u origin main
+
+# quotidien
+git add .
+git commit -m "feat: ..."
+git push
+git pull --rebase
+
