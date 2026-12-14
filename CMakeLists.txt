@@ -1,5 +1,13 @@
 cmake_minimum_required(VERSION 3.20.0)
-set(USER_CACHE_DIR "${CMAKE_CURRENT_BINARY_DIR}/.cache" CACHE PATH "Local Zephyr cache" FORCE)
+
+list(APPEND DTS_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
+
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
-project(manchester_rx)
-target_sources(app PRIVATE src/main.c)
+project(GreenWave)
+
+target_include_directories(app PRIVATE include)
+
+target_sources(app PRIVATE
+    src/main.c
+    src/drivers/power_control.c
+)

@@ -1,0 +1,11 @@
+description: GreenWave power control GPIOs
+
+compatible: "greenwave,power-control"
+
+include: base.yaml
+
+properties:
+  pa1-gpios:
+    type: phandle-array
+    required: true
+    description: PA1 power enable GPIO
