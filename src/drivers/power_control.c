@@ -8,21 +8,12 @@
 
 #include "power_control.h"
 
-/* ============================================================
- * Logging
- * ============================================================ */
-
 LOG_MODULE_REGISTER(power_control, LOG_LEVEL_INF);
 
-/* ============================================================
- * Macros and definitions
- * ============================================================ */
 
 #define POWER_NODE DT_NODELABEL(power_control)
 
-/* ============================================================
- * Hardware configuration
- * ============================================================ */
+/*  Hardware configuration */
 
 static const struct gpio_dt_spec power_gpios[POWER_COUNT] = {
     [POWER_HPA1] = GPIO_DT_SPEC_GET(POWER_NODE, hpa1_gpios),

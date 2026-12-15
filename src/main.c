@@ -9,34 +9,30 @@
 #include <errno.h>
 
 #include "power_control.h"
-
+#include "mcp4552.h"
 
 int main(void)
 {
     printk("*** Program start ***\r\n");
 
     int ret;
+    uint16_t value;
 
-    ret = power_control_init();
-    if (ret < 0){
+    ret = mcp4552_init();
+
+    if (ret < 0) {
+        printk("MCP4552 init failed: %d\n", ret);
         return ret;
     }
 
-    while (1) {
-        ret = power_control_on(POWER_HPA1);
-        if (ret < 0){
-            return ret;
-        }
+    ret = mcp4552_get_wiper(MCP4552_0, &value);
 
-        k_msleep(500);
-        ret = power_control_off(POWER_HPA1);
-        if (ret < 0){
-            return ret;
-        }
-        k_msleep(500);
-
-
+    if (ret < 0) {
+        printk("Read failed: %d\n", ret);
+        return ret;
     }
+
+    printk("Wiper value = %u\n", (unsigned int)value);
 
     return 0;
 }
