@@ -25,7 +25,6 @@ static const char *devices_names[MCP4552_COUNT] = {
 /****** important constants *******/
 /* The REGs */
 #define MCP4552_REG_WIPER0    0x00U // WIPER0 for positioning the cursor
-#define MCP4552_REG_TCON      0x04U // TCON for connecting of resistive terminals
 
 /* The CMDs */
 #define MCP4552_CMD_WRITE       0x00U // WRITE
