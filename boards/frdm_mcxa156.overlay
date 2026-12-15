@@ -5,6 +5,10 @@
         compatible = "greenwave,power-control";
         status = "okay";
         
-        pa1-gpios = <&gpio4 6 GPIO_ACTIVE_HIGH>;
+        hpa1-gpios = <&gpio4 6 GPIO_ACTIVE_HIGH>;
+        hpa2-gpios = <&gpio3 13 GPIO_ACTIVE_HIGH>;
+
+        cha5266-gpios = <&gpio3 6 GPIO_ACTIVE_HIGH>;
+        cha7063-gpios = <&gpio3 7 GPIO_ACTIVE_HIGH>; 
     };
 };

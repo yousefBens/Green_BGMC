@@ -5,7 +5,19 @@ compatible: "greenwave,power-control"
 include: base.yaml
 
 properties:
-  pa1-gpios:
+  hpa1-gpios:
     type: phandle-array
     required: true
-    description: PA1 power enable GPIO
+    description: HPA1 power enable GPIO
+  hpa2-gpios:
+    type: phandle-array
+    required: true
+    description: HPA2 power enable GPIO
+  cha5266-gpios:
+    type: phandle-array
+    required: true
+    description: cha5266 power enable GPIO
+  cha7063-gpios:
+    type: phandle-array
+    required: true
+    description: cha7063 power enable GPIO

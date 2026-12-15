@@ -18,22 +18,24 @@ int main(void)
     int ret;
 
     ret = power_control_init();
-        if (ret < 0){
-            return ret;
-        }
+    if (ret < 0){
+        return ret;
+    }
 
     while (1) {
-        ret = power_control_on();
+        ret = power_control_on(POWER_HPA1);
         if (ret < 0){
             return ret;
         }
 
         k_msleep(500);
-        ret = power_control_off();
+        ret = power_control_off(POWER_HPA1);
         if (ret < 0){
             return ret;
         }
         k_msleep(500);
+
+
     }
 
     return 0;
