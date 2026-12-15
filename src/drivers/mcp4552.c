@@ -20,7 +20,7 @@ static const struct i2c_dt_spec mcp4552_devices[MCP4552_COUNT] = {
 
 static const char *devices_names[MCP4552_COUNT] = {
     [MCP4552_0] = "MCP4552_0",
-    [MCP4552_1] = "MCP4552_0"
+    [MCP4552_1] = "MCP4552_1"
 };
 /****** important constants *******/
 /* The REGs */
@@ -50,8 +50,14 @@ static const char *devices_names[MCP4552_COUNT] = {
 
 /********* Private functions *********/
 
-static uint8_t mcp4552_build_cmd(uint8_t reg, uint8_t cmd, uint16_t value)
-{
+// protect the id of the device controled by the i2c
+static bool mcp4552_is_valid_id(mcp4552_id_t id){
+    return (unsigned int)id < MCP4552_COUNT;
+}
+
+// build cmd : address reg 4 bits + command 00,01,10,11 +
+// bit ignored + 9eme bit of value
+static uint8_t mcp4552_build_cmd(uint8_t reg, uint8_t cmd, uint16_t value){
     return (uint8_t)(
           (reg << MCP4552_REG_SHIFT)
         | (cmd << MCP4552_CMD_SHIFT)
@@ -59,8 +65,9 @@ static uint8_t mcp4552_build_cmd(uint8_t reg, uint8_t cmd, uint16_t value)
     );
 }
 
-static int mcp4552_write_reg(mcp4552_id_t id, uint8_t reg, uint16_t value)
-{
+// create the trame and send it write : 
+// cmd (function before + command 00 write) + value 8 bits
+static int mcp4552_write_reg(mcp4552_id_t id, uint8_t reg, uint16_t value){
     uint8_t tx[2];
 
     if (value > MCP4552_DATA_MASK) {
@@ -78,8 +85,9 @@ static int mcp4552_write_reg(mcp4552_id_t id, uint8_t reg, uint16_t value)
     return i2c_write_dt(&mcp4552_devices[id], tx, sizeof(tx));
 }
 
-static int mcp4552_read_reg(mcp4552_id_t id, uint8_t reg, uint16_t *value)
-{
+// create trame and W/R to read : 
+// cmd (function before + command 11 read) and listen to rx
+static int mcp4552_read_reg(mcp4552_id_t id, uint8_t reg, uint16_t *value){
     uint8_t cmd;
     uint8_t rx[2];
     int ret;
@@ -142,6 +150,10 @@ int mcp4552_init(void){
 
 
 int mcp4552_set_wiper(mcp4552_id_t id, uint16_t value){
+    if (!mcp4552_is_valid_id(id)) {
+        return -EINVAL;
+    }
+
     if (value > MCP4552_WIPER_MAX) {
         return -EINVAL;
     }
@@ -155,6 +167,10 @@ int mcp4552_set_wiper(mcp4552_id_t id, uint16_t value){
 
 
 int mcp4552_get_wiper(mcp4552_id_t id, uint16_t *value){
+    if (!mcp4552_is_valid_id(id)) {
+        return -EINVAL;
+    }
+
     return mcp4552_read_reg(
         id,
         MCP4552_REG_WIPER0,
@@ -162,7 +178,12 @@ int mcp4552_get_wiper(mcp4552_id_t id, uint16_t *value){
     );
 }
 
+// creat trame to increment write : CMD function before + command 01
 int mcp4552_increment(mcp4552_id_t id){
+    if (!mcp4552_is_valid_id(id)) {
+        return -EINVAL;
+    }
+
     uint8_t cmd = mcp4552_build_cmd(
         MCP4552_REG_WIPER0,
         MCP4552_CMD_INCREMENT,
@@ -172,7 +193,12 @@ int mcp4552_increment(mcp4552_id_t id){
     return i2c_write_dt(&mcp4552_devices[id], &cmd, sizeof(cmd));
 }
 
+// creat trame to decrement write : CMD function before + command 10
 int mcp4552_decrement(mcp4552_id_t id){
+    if (!mcp4552_is_valid_id(id)) {
+        return -EINVAL;
+    }
+    
     uint8_t cmd = mcp4552_build_cmd(
         MCP4552_REG_WIPER0,
         MCP4552_CMD_DECREMENT,
