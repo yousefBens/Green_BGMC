@@ -11,4 +11,5 @@ target_sources(app PRIVATE
     src/main.c
     src/drivers/power_control.c
     src/drivers/mcp4552.c
+    src/drivers/vgs_control.c
 )

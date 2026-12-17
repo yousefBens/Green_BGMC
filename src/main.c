@@ -10,13 +10,13 @@
 
 #include "power_control.h"
 #include "mcp4552.h"
+#include "vgs_control.h"
 
 int main(void)
 {
     printk("*** Program start ***\r\n");
 
     int ret;
-    uint16_t value;
 
     ret = mcp4552_init();
 
@@ -25,14 +25,15 @@ int main(void)
         return ret;
     }
 
-    ret = mcp4552_get_wiper(MCP4552_0, &value);
+    ret = mcp4552_set_wiper(MCP4552_0, 0x80);
 
     if (ret < 0) {
-        printk("Read failed: %d\n", ret);
+        printk("Set failed: %d\n", ret);
         return ret;
     }
+    printk("set is good\r\n");
 
-    printk("Wiper value = %u\n", (unsigned int)value);
+    // printk("Is enable pin = %u\n", vgs_control_is_enabled(VGS_GROUP_A));
 
     return 0;
 }

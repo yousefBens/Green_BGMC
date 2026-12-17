@@ -1,0 +1,5 @@
+description: Microchip MCP4552 digital potentiometer
+
+compatible: "microchip,mcp4552"
+
+include: i2c-device.yaml

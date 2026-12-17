@@ -28,25 +28,20 @@ static const char *const power_names[POWER_COUNT] = {
     [POWER_CHA5266] = "POWER_CHA5266",
     [POWER_CHA7063] = "POWER_CHA7063"
 };
-/* ============================================================
- * Private variables
- * ============================================================ */
+
+/* Private variables */
 
 static bool initialized = false;
 static bool power_state[POWER_COUNT] = {false};
 
-/* ============================================================
- * Private functions
- * ============================================================ */
+/* Private functions */
 
 static bool power_id_is_valid(power_id_t id)
 {
     return ((unsigned int)id < POWER_COUNT);
 }
 
-/* ============================================================
- * Public functions
- * ============================================================ */
+/*  Public functions */
 
 int power_control_init(void)
 {

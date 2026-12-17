@@ -11,6 +11,14 @@
         cha5266-gpios = <&gpio3 6 GPIO_ACTIVE_HIGH>;
         cha7063-gpios = <&gpio3 7 GPIO_ACTIVE_HIGH>; 
     };
+
+    vgs_control: vgs-control{
+        compatible = "greenwave,vgs-control";
+        status = "okay";
+        
+        en-a-gpios = <&gpio4 6 GPIO_ACTIVE_HIGH>;
+        en-b-gpios = <&gpio3 15 GPIO_ACTIVE_HIGH>;
+    };
 };
 
 &lpi2c3 {
@@ -31,3 +39,4 @@
         status = "okay";
     };
 };
+

@@ -81,6 +81,7 @@ static int mcp4552_write_reg(mcp4552_id_t id, uint8_t reg, uint16_t value){
     );
 
     tx[1] = (uint8_t)(value & MCP4552_DATA_LOW_MASK);
+    printk("tx = %02X\r\n", tx[1]);
 
     return i2c_write_dt(&mcp4552_devices[id], tx, sizeof(tx));
 }
@@ -133,15 +134,6 @@ int mcp4552_init(void){
             return -ENODEV;
         }
 
-        ret = mcp4552_get_wiper(i, &value);
-
-        if (ret < 0) {
-            LOG_ERR("MCP4552 %s communication failed", devices_names[i]);
-            return ret;
-        }
-
-        LOG_INF("MCP4552 %s initialized, wiper = %u",
-                devices_names[i], (unsigned int)value);
     }
 
     return 0;

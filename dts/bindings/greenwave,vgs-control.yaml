@@ -1,0 +1,15 @@
+description: GreenWave vgs clamping control GPIOs
+
+compatible: "greenwave,vgs-control"
+
+include: base.yaml
+
+properties:
+  en-a-gpios:
+    type: phandle-array
+    required: true
+    description: clamping EN_OUT_A BGMC_1 (VGS CHA5266) et EN_OUT_A1 BGMC_2 (VGS HPA1)
+  en-b-gpios:
+    type: phandle-array
+    required: true
+    description: clamping EN_OUT_B BGMC_1 (VGS CHA7063) et EN_OUT_B1 BGMC_2 (VGS HPA2)
