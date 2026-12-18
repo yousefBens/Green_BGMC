@@ -124,8 +124,6 @@ static int mcp4552_read_reg(mcp4552_id_t id, uint8_t reg, uint16_t *value){
 /********* Public functions *********/
 
 int mcp4552_init(void){
-    int ret;
-    uint16_t value;
 
     for (int i = 0; i < MCP4552_COUNT; i++) {
 

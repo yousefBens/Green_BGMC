@@ -2,8 +2,10 @@
 #define VGS_CONTROL_H
 
 typedef enum {
-    VGS_GROUP_A = 0,  // CHA5266 + HPA1
-    VGS_GROUP_B,      // CHA7063 + HPA2
+    VGS_GROUP_A1 = 0,  // CHA5266 + HPA1
+    VGS_GROUP_A2,
+    VGS_GROUP_B1,      // CHA7063 + HPA2
+    VGS_GROUP_B2,
 
     VGS_COUNT
 } vgs_id_t;

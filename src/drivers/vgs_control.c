@@ -16,13 +16,17 @@ LOG_MODULE_REGISTER(vgs_control, LOG_LEVEL_INF);
 #define VGS_CONTROL_NODE DT_NODELABEL(vgs_control)
 
 static const struct gpio_dt_spec vgs_gpios[VGS_COUNT] = {
-    [VGS_GROUP_A] = GPIO_DT_SPEC_GET(VGS_CONTROL_NODE, en_a_gpios),
-    [VGS_GROUP_B] = GPIO_DT_SPEC_GET(VGS_CONTROL_NODE, en_b_gpios)
+    [VGS_GROUP_A1] = GPIO_DT_SPEC_GET(VGS_CONTROL_NODE, en_a1_gpios),
+    [VGS_GROUP_A2] = GPIO_DT_SPEC_GET(VGS_CONTROL_NODE, en_a2_gpios),
+    [VGS_GROUP_B1] = GPIO_DT_SPEC_GET(VGS_CONTROL_NODE, en_b1_gpios),
+    [VGS_GROUP_B2] = GPIO_DT_SPEC_GET(VGS_CONTROL_NODE, en_b2_gpios)
 };
 
 static const char *vgs_names[VGS_COUNT] = {
-    [VGS_GROUP_A] = "VGS_GROUP_A FOR THE TWO BGMC", 
-    [VGS_GROUP_B] = "VGS_GROUP_A FOR THE TWO BGMC"
+    [VGS_GROUP_A1] = "VGS_GROUP_A1",
+    [VGS_GROUP_A2] = "VGS_GROUP_A2", 
+    [VGS_GROUP_B1] = "VGS_GROUP_B1",
+    [VGS_GROUP_B2] = "VGS_GROUP_B2",
 };
 
 /* Private variables */

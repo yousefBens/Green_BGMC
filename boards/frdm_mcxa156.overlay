@@ -16,8 +16,10 @@
         compatible = "greenwave,vgs-control";
         status = "okay";
         
-        en-a-gpios = <&gpio4 6 GPIO_ACTIVE_HIGH>;
-        en-b-gpios = <&gpio3 15 GPIO_ACTIVE_HIGH>;
+        en-a1-gpios = <&gpio3 0 GPIO_ACTIVE_HIGH>;
+        en-a2-gpios = <&gpio3 6 GPIO_ACTIVE_HIGH>;
+        en-b1-gpios = <&gpio1 2 GPIO_ACTIVE_HIGH>;
+        en-b2-gpios = <&gpio1 0 GPIO_ACTIVE_HIGH>;
     };
 };
 
