@@ -11,29 +11,48 @@
 #include "power_control.h"
 #include "mcp4552.h"
 #include "vgs_control.h"
+#include "adc_monitor.h"
 
 int main(void)
 {
-    printk("*** Program start ***\r\n");
-
     int ret;
+    int32_t raw;
+    int32_t mv;
 
-    ret = mcp4552_init();
+    printk("*** ADC Monitor Test ***\n");
+
+    ret = adc_monitor_init();
 
     if (ret < 0) {
-        printk("MCP4552 init failed: %d\n", ret);
+        printk("ADC init failed: %d\n", ret);
         return ret;
     }
 
-    ret = mcp4552_set_wiper(MCP4552_0, 0x80);
+    while (1) {
 
-    if (ret < 0) {
-        printk("Set failed: %d\n", ret);
-        return ret;
+        ret = adc_monitor_read_raw(ADC_V_BOARD, &raw);
+
+        if (ret < 0) {
+            printk("ADC read error: %d\n", ret);
+            k_sleep(K_SECONDS(1));
+            continue;
+        }
+
+        ret = adc_monitor_raw_to_mv(
+            ADC_V_BOARD,
+            raw,
+            &mv
+        );
+
+        if (ret < 0) {
+            printk("Conversion error: %d\n", ret);
+        } else {
+            printk("RAW = %d | Voltage = %d mV\n",
+                   raw, mv);
+        }
+
+        k_sleep(K_SECONDS(1));
     }
-    printk("set is good\r\n");
-
-    // printk("Is enable pin = %u\n", vgs_control_is_enabled(VGS_GROUP_A));
 
     return 0;
 }

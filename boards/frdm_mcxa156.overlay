@@ -1,14 +1,15 @@
 #include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/adc/adc.h>
 
 / {
     power_control: power-control{
         compatible = "greenwave,power-control";
         status = "okay";
         
-        hpa1-gpios = <&gpio4 6 GPIO_ACTIVE_HIGH>;
-        hpa2-gpios = <&gpio3 13 GPIO_ACTIVE_HIGH>;
+        hpa1-gpios = <&gpio3 12 GPIO_ACTIVE_HIGH>;
+        hpa2-gpios = <&gpio0 17 GPIO_ACTIVE_HIGH>;
 
-        cha5266-gpios = <&gpio3 6 GPIO_ACTIVE_HIGH>;
+        cha5266-gpios = <&gpio0 16 GPIO_ACTIVE_HIGH>;
         cha7063-gpios = <&gpio3 7 GPIO_ACTIVE_HIGH>; 
     };
 
@@ -17,15 +18,57 @@
         status = "okay";
         
         en-a1-gpios = <&gpio3 0 GPIO_ACTIVE_HIGH>;
-        en-a2-gpios = <&gpio3 6 GPIO_ACTIVE_HIGH>;
-        en-b1-gpios = <&gpio1 2 GPIO_ACTIVE_HIGH>;
+        en-a2-gpios = <&gpio1 2 GPIO_ACTIVE_HIGH>;
+        en-b1-gpios = <&gpio3 6 GPIO_ACTIVE_HIGH>;
         en-b2-gpios = <&gpio1 0 GPIO_ACTIVE_HIGH>;
     };
+
+    adc_monitor: adc-monitor {
+        compatible = "greenwave,adc-monitor";
+        status = "okay";
+
+        io-channels = <&lpadc0 0>,
+                      <&lpadc0 1>,
+                      <&lpadc0 2>,
+                      <&lpadc0 3>;
+
+        io-channel-names = "t_pcb",
+                           "t_ext",
+                           "v_board",
+                           "i_board";
+    };
+};
+
+&pinctrl {
+    greenwave_lpi2c3_pins: greenwave_lpi2c3_pins {
+        group0 {
+            pinmux = <LPI2C3_SDA_P3_28>,
+                     <LPI2C3_SCL_P3_27>;
+
+            slew-rate = "fast";
+            drive-strength = "low";
+            input-enable;
+            bias-pull-up;
+            drive-open-drain;
+        };
+    };
+
+	greenwave_lpadc0_pins: greenwave_lpadc0_pins {
+		group0 {
+			pinmux = <ADC0_A22_P1_6>,  /* T_PCB   */
+                     <ADC0_A20_P1_4>,  /* T_EXT   */
+                     <ADC0_A21_P1_5>,  /* V_BOARD */
+                     <ADC0_A4_P2_2>;   /* I_BOARD */
+
+			slew-rate = "fast";
+			drive-strength = "low";
+		};
+	};
 };
 
 &lpi2c3 {
     status = "okay";
-    pinctrl-0 = <&pinmux_lpi2c3>;
+    pinctrl-0 = <&greenwave_lpi2c3_pins>;
     pinctrl-names = "default";
     clock-frequency = <100000>;
 
@@ -42,3 +85,64 @@
     };
 };
 
+&lpadc0 {
+	status = "okay";
+
+	pinctrl-0 = <&greenwave_lpadc0_pins>;
+	pinctrl-names = "default";
+
+    #address-cells = <1>;
+    #size-cells = <0>;
+
+    /* PCB temperature */
+    t_pcb: channel@0 {
+        reg = <0>;
+
+        zephyr,gain = "ADC_GAIN_1";
+        zephyr,reference = "ADC_REF_EXTERNAL0";
+        zephyr,vref-mv = <3300>;
+        zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+
+        zephyr,input-positive = <22>;
+        zephyr,resolution = <12>;
+    };
+
+    /* External temperature */
+    t_ext: channel@1 {
+        reg = <1>;
+
+        zephyr,gain = "ADC_GAIN_1";
+        zephyr,reference = "ADC_REF_EXTERNAL0";
+        zephyr,vref-mv = <3300>;
+        zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+
+        zephyr,input-positive = <20>;
+        zephyr,resolution = <12>;
+    };
+
+    /* Board input voltage */
+    v_board: channel@2 {
+        reg = <2>;
+
+        zephyr,gain = "ADC_GAIN_1";
+        zephyr,reference = "ADC_REF_EXTERNAL0";
+        zephyr,vref-mv = <3300>;
+        zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+
+        zephyr,input-positive = <21>;
+        zephyr,resolution = <12>;
+    };
+
+    /* Board input current */
+    i_board: channel@3 {
+        reg = <3>;
+
+        zephyr,gain = "ADC_GAIN_1";
+        zephyr,reference = "ADC_REF_EXTERNAL0";
+        zephyr,vref-mv = <3300>;
+        zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+
+        zephyr,input-positive = <4>;
+        zephyr,resolution = <12>;
+    };
+};

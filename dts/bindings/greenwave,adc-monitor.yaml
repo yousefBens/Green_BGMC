@@ -1,0 +1,14 @@
+description: GreenWave analog monitoring
+
+compatible: "greenwave,adc-monitor"
+
+include: base.yaml
+
+properties:
+  io-channels:
+    type: phandle-array
+    required: true
+
+  io-channel-names:
+    type: string-array
+    required: true
