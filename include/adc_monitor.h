@@ -12,13 +12,6 @@ typedef enum {
 
 int adc_monitor_init(void);
 
-// int adc_monitor_read_raw(adc_monitor_id_t id, int32_t *value);
-
-// int adc_monitor_read_mv(adc_monitor_id_t id, int32_t *value);
-
-// int adc_monitor_raw_to_mv(adc_monitor_id_t id, int32_t raw, int32_t *mv);
-
-
 
 int adc_monitor_get_EXT_temperature(float *temperature);
 int adc_monitor_get_PCB_temperature(float *temperature);
