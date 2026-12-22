@@ -41,3 +41,32 @@ git commit -m "feat: ..."
 git push
 git pull --rebase
 
+#include <math.h>
+
+#define NTC_R0          1000.0f
+#define NTC_BETA        3435.0f
+#define NTC_T0          298.15f
+#define NTC_R_FIXED     1000.0f
+#define NTC_VCC_MV      3300.0f
+
+static int ntc_mv_to_temperature(int32_t mv, float *temperature)
+{
+    if (temperature == NULL) {
+        return -EINVAL;
+    }
+
+    if (mv <= 0 || mv >= NTC_VCC_MV) {
+        return -ERANGE;
+    }
+
+    float resistance = NTC_R_FIXED *
+                       mv / (NTC_VCC_MV - mv);
+
+    float temp_kelvin = 1.0f /
+        ((1.0f / NTC_T0) +
+        (logf(resistance / NTC_R0) / NTC_BETA));
+
+    *temperature = temp_kelvin - 273.15f;
+
+    return 0;
+}
