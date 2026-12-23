@@ -19,3 +19,13 @@ properties:
     type: int
     required: true
     description: Group B current sense shunt resistance
+
+  vref-a-millivolts:
+    type: int
+    required: true
+    description: Group A reference voltage in millivolts
+
+  vref-b-millivolts:
+    type: int
+    required: true
+    description: Group B reference voltage in millivolts

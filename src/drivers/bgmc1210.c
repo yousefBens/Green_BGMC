@@ -88,6 +88,107 @@ static const uint32_t csa_ranges_uv[BGMC1210_CSA_RANGE_COUNT] = {
     [BGMC1210_CSA_RANGE_120MV] = BGMC1210_CSA_RANGE_120MV_UV,
     [BGMC1210_CSA_RANGE_240MV] = BGMC1210_CSA_RANGE_240MV_UV
 };
+
+static const int32_t vref_mv[BGMC1210_COUNT][BGMC1210_GROUP_COUNT] = {
+
+    [BGMC1210_U1] = {
+        [BGMC1210_GROUP_A] =
+            (int32_t)DT_PROP(DT_NODELABEL(bgmc1210_u1),
+                             vref_a_millivolts),
+
+        [BGMC1210_GROUP_B] =
+            (int32_t)DT_PROP(DT_NODELABEL(bgmc1210_u1),
+                             vref_b_millivolts)
+    },
+
+    [BGMC1210_U2] = {
+        [BGMC1210_GROUP_A] =
+            (int32_t)DT_PROP(DT_NODELABEL(bgmc1210_u2),
+                             vref_a_millivolts),
+
+        [BGMC1210_GROUP_B] =
+            (int32_t)DT_PROP(DT_NODELABEL(bgmc1210_u2),
+                             vref_b_millivolts)
+    }
+};
+
+static const uint16_t csa_range_masks[BGMC1210_GROUP_COUNT] = {
+    [BGMC1210_GROUP_A] = BGMC1210_ISNS_A_RNG_MASK,
+    [BGMC1210_GROUP_B] = BGMC1210_ISNS_B_RNG_MASK
+};
+
+static const uint8_t csa_range_shifts[BGMC1210_GROUP_COUNT] = {
+    [BGMC1210_GROUP_A] = BGMC1210_ISNS_A_RNG_SHIFT,
+    [BGMC1210_GROUP_B] = BGMC1210_ISNS_B_RNG_SHIFT
+};
+
+static const int32_t csa_lsb_nv[BGMC1210_CSA_RANGE_COUNT] = {
+
+    [BGMC1210_CSA_RANGE_15MV] =
+        BGMC1210_CSA_LSB_15MV_NV,
+
+    [BGMC1210_CSA_RANGE_30MV] =
+        BGMC1210_CSA_LSB_30MV_NV,
+
+    [BGMC1210_CSA_RANGE_60MV] =
+        BGMC1210_CSA_LSB_60MV_NV,
+
+    [BGMC1210_CSA_RANGE_120MV] =
+        BGMC1210_CSA_LSB_120MV_NV,
+
+    [BGMC1210_CSA_RANGE_240MV] =
+        BGMC1210_CSA_LSB_240MV_NV
+};
+
+static const uint32_t shunt_uohm[BGMC1210_COUNT][BGMC1210_GROUP_COUNT] = {
+
+    [BGMC1210_U1] = {
+        [BGMC1210_GROUP_A] =
+            DT_PROP(DT_NODELABEL(bgmc1210_u1),
+                    shunt_a_micro_ohms),
+
+        [BGMC1210_GROUP_B] =
+            DT_PROP(DT_NODELABEL(bgmc1210_u1),
+                    shunt_b_micro_ohms)
+    },
+
+    [BGMC1210_U2] = {
+        [BGMC1210_GROUP_A] =
+            DT_PROP(DT_NODELABEL(bgmc1210_u2),
+                    shunt_a_micro_ohms),
+
+        [BGMC1210_GROUP_B] =
+            DT_PROP(DT_NODELABEL(bgmc1210_u2),
+                    shunt_b_micro_ohms)
+    }
+};
+
+static const int32_t dac_offsets_mv
+    [BGMC1210_DAC_RANGE_COUNT][BGMC1210_DAC_OFFS_COUNT] = {
+
+    [BGMC1210_DAC_RANGE_3V5] = {
+        BGMC1210_DAC_OFFS_0_MV,
+        BGMC1210_DAC_OFFS_500_MV,
+        BGMC1210_DAC_OFFS_1500_MV,
+        -1
+    },
+
+    [BGMC1210_DAC_RANGE_7V] = {
+        BGMC1210_DAC_OFFS_0_MV,
+        BGMC1210_DAC_OFFS_1000_MV,
+        BGMC1210_DAC_OFFS_1000_MV,
+        BGMC1210_DAC_OFFS_1000_MV
+    }
+};
+
+static const uint16_t csa_enable_masks[BGMC1210_GROUP_COUNT] = {
+
+    [BGMC1210_GROUP_A] = BGMC1210_ISNS_A_EN_MASK,
+
+    [BGMC1210_GROUP_B] = BGMC1210_ISNS_B_EN_MASK
+};
+
+
 /****** important constants *******/
 
 #define BGMC1210_RESET_PULSE_US    10U
@@ -353,7 +454,43 @@ static bgmc1210_dac_t bgmc1210_group_first_dac(bgmc1210_group_t group){
     return BGMC1210_DAC_B0;
 }
 
+static bgmc1210_group_t bgmc1210_dac_get_group(bgmc1210_dac_t dac){
 
+    if (dac < BGMC1210_DAC_B0) {
+        return BGMC1210_GROUP_A;
+    }
+
+    return BGMC1210_GROUP_B;
+}
+
+static int bgmc1210_dac_decode_config(uint16_t reg_value,
+                                      int32_t *range_mv,
+                                      int32_t *offset_mv){
+
+    bgmc1210_dac_range_t range;
+    uint8_t offset_code;
+
+    if (range_mv == NULL || offset_mv == NULL) {
+        return -EINVAL;
+    }
+
+    range = (bgmc1210_dac_range_t)
+            ((reg_value & BGMC1210_DAC_RNG_MASK)
+             >> BGMC1210_DAC_RNG_SHIFT);
+
+    offset_code = (reg_value & BGMC1210_DAC_OFFS_MASK)
+                  >> BGMC1210_DAC_OFFS_SHIFT;
+
+    if (dac_offsets_mv[range][offset_code] < 0) {
+        return -ENOTSUP;
+    }
+
+    *range_mv = dac_ranges_mv[range];
+
+    *offset_mv = dac_offsets_mv[range][offset_code];
+
+    return 0;
+}
 /********* Public functions *********/
 
 int bgmc1210_init(void){
@@ -544,6 +681,749 @@ int bgmc1210_get_dac_range(bgmc1210_id_t id,
     }
 
     *range = first_range;
+
+    return 0;
+}
+
+int bgmc1210_set_dac_raw(bgmc1210_id_t id,
+                        bgmc1210_dac_t dac,
+                        uint16_t value){
+
+    int ret;
+
+    if (!bgmc1210_is_valid_id(id)) {
+        return -EINVAL;
+    }
+
+    if (!bgmc1210_is_valid_dac(dac)) {
+        return -EINVAL;
+    }
+
+    if (value > BGMC1210_DAC_MAX_RAW) {
+        return -ERANGE;
+    }
+
+    ret = bgmc1210_update_reg(id,
+                             dac_registers[dac],
+                             BGMC1210_DAC_VALUE_MASK,
+                             value);
+
+    if (ret < 0) {
+        return ret;
+    }
+
+    return 0;
+}
+
+int bgmc1210_get_dac_raw(bgmc1210_id_t id,
+                        bgmc1210_dac_t dac,
+                        uint16_t *value){
+
+    int ret;
+    uint16_t reg_value;
+
+    if (!bgmc1210_is_valid_id(id)) {
+        return -EINVAL;
+    }
+
+    if (!bgmc1210_is_valid_dac(dac)) {
+        return -EINVAL;
+    }
+
+    if (value == NULL) {
+        return -EINVAL;
+    }
+
+    ret = bgmc1210_read_reg(id,
+                           dac_registers[dac],
+                           &reg_value);
+
+    if (ret < 0) {
+        return ret;
+    }
+
+    *value = reg_value & BGMC1210_DAC_VALUE_MASK;
+
+    return 0;
+}
+
+int bgmc1210_set_dac_voltage(bgmc1210_id_t id,
+                            bgmc1210_dac_t dac,
+                            int32_t voltage_mv){
+
+    int ret;
+    uint16_t reg_value;
+    int32_t range_mv;
+    int32_t offset_mv;
+    int32_t reference_mv;
+    int64_t delta_mv;
+    int64_t raw;
+
+    bgmc1210_group_t group;
+
+    if (!bgmc1210_is_valid_id(id)) {
+        return -EINVAL;
+    }
+
+    if (!bgmc1210_is_valid_dac(dac)) {
+        return -EINVAL;
+    }
+
+    group = bgmc1210_dac_get_group(dac);
+
+    reference_mv = vref_mv[id][group];
+
+    ret = bgmc1210_read_reg(id,
+                           dac_registers[dac],
+                           &reg_value);
+
+    if (ret < 0) {
+        return ret;
+    }
+
+    ret = bgmc1210_dac_decode_config(reg_value,
+                                    &range_mv,
+                                    &offset_mv);
+
+    if (ret < 0) {
+        return ret;
+    }
+
+    delta_mv = (int64_t)voltage_mv -
+               reference_mv -
+               offset_mv;
+
+    if (delta_mv < 0 || delta_mv >= range_mv) {
+        return -ERANGE;
+    }
+
+    raw = ((delta_mv * BGMC1210_DAC_LEVELS) +
+           (range_mv / 2)) / range_mv;
+
+    if (raw > BGMC1210_DAC_MAX_RAW) {
+        return -ERANGE;
+    }
+
+    reg_value = (uint16_t)
+                ((reg_value & ~BGMC1210_DAC_VALUE_MASK) |
+                 ((uint16_t)raw & BGMC1210_DAC_VALUE_MASK));
+
+    ret = bgmc1210_write_reg(id,
+                            dac_registers[dac],
+                            reg_value);
+
+    if (ret < 0) {
+        return ret;
+    }
+
+    return 0;
+}
+
+int bgmc1210_get_dac_voltage(bgmc1210_id_t id,
+                            bgmc1210_dac_t dac,
+                            int32_t *voltage_mv){
+
+    int ret;
+    uint16_t reg_value;
+    uint16_t raw;
+
+    int32_t range_mv;
+    int32_t offset_mv;
+    int32_t reference_mv;
+    int32_t delta_mv;
+
+    bgmc1210_group_t group;
+
+    if (!bgmc1210_is_valid_id(id)) {
+        return -EINVAL;
+    }
+
+    if (!bgmc1210_is_valid_dac(dac)) {
+        return -EINVAL;
+    }
+
+    if (voltage_mv == NULL) {
+        return -EINVAL;
+    }
+
+    group = bgmc1210_dac_get_group(dac);
+
+    reference_mv = vref_mv[id][group];
+
+    ret = bgmc1210_read_reg(id,
+                           dac_registers[dac],
+                           &reg_value);
+
+    if (ret < 0) {
+        return ret;
+    }
+
+    ret = bgmc1210_dac_decode_config(reg_value,
+                                    &range_mv,
+                                    &offset_mv);
+
+    if (ret < 0) {
+        return ret;
+    }
+
+    raw = reg_value & BGMC1210_DAC_VALUE_MASK;
+
+    delta_mv = (int32_t)
+               (((int64_t)raw * range_mv +
+                 BGMC1210_DAC_LEVELS / 2) /
+                 BGMC1210_DAC_LEVELS);
+
+    *voltage_mv = reference_mv +
+                  offset_mv +
+                  delta_mv;
+
+    return 0;
+}
+
+int bgmc1210_set_csa_range(bgmc1210_id_t id,
+                          bgmc1210_group_t group,
+                          bgmc1210_csa_range_t range){
+
+    int ret;
+    uint16_t mask;
+    uint16_t value;
+
+    if (!bgmc1210_is_valid_id(id)) {
+        return -EINVAL;
+    }
+
+    if (!bgmc1210_is_valid_group(group)) {
+        return -EINVAL;
+    }
+
+    if (!bgmc1210_is_valid_csa_range(range)) {
+        return -EINVAL;
+    }
+
+    mask = csa_range_masks[group];
+
+    value = (uint16_t)range << csa_range_shifts[group];
+
+    ret = bgmc1210_update_reg(id,
+                             BGMC1210_REG_ADC_EN,
+                             mask,
+                             value);
+
+    if (ret < 0) {
+        return ret;
+    }
+
+    LOG_INF("CSA range configured for %s group %s: %u uV",
+            devices_names[id],
+            group == BGMC1210_GROUP_A ? "A" : "B",
+            csa_ranges_uv[range]);
+
+    return 0;
+}
+
+int bgmc1210_get_csa_range(bgmc1210_id_t id,
+                          bgmc1210_group_t group,
+                          bgmc1210_csa_range_t *range){
+
+    int ret;
+    uint16_t reg_value;
+    uint16_t range_value;
+
+    if (!bgmc1210_is_valid_id(id)) {
+        return -EINVAL;
+    }
+
+    if (!bgmc1210_is_valid_group(group)) {
+        return -EINVAL;
+    }
+
+    if (range == NULL) {
+        return -EINVAL;
+    }
+
+    ret = bgmc1210_read_reg(id,
+                           BGMC1210_REG_ADC_EN,
+                           &reg_value);
+
+    if (ret < 0) {
+        return ret;
+    }
+
+    range_value = (reg_value & csa_range_masks[group])
+                  >> csa_range_shifts[group];
+
+    if (range_value >= BGMC1210_CSA_RANGE_240MV) {
+        range_value = BGMC1210_CSA_RANGE_240MV;
+    }
+
+    *range = (bgmc1210_csa_range_t)range_value;
+
+    return 0;
+}
+
+int bgmc1210_get_csa_raw(bgmc1210_id_t id,
+                         bgmc1210_group_t group,
+                         int16_t *value){
+
+    int ret;
+    uint16_t reg_value;
+    uint16_t raw;
+    bool enabled;
+
+    if (!bgmc1210_is_valid_id(id)) {
+        return -EINVAL;
+    }
+
+    if (!bgmc1210_is_valid_group(group)) {
+        return -EINVAL;
+    }
+
+    if (value == NULL) {
+        return -EINVAL;
+    }
+
+    ret = bgmc1210_csa_is_enabled(id,
+                                 group,
+                                 &enabled);
+
+    if (ret < 0) {
+        return ret;
+    }
+
+    if (!enabled) {
+        return -EACCES;
+    }
+
+    ret = bgmc1210_read_reg(id,
+                           csa_registers[group],
+                           &reg_value);
+
+    if (ret < 0) {
+        return ret;
+    }
+
+    raw = reg_value & BGMC1210_CSA_VALUE_MASK;
+
+    if (raw & BGMC1210_CSA_SIGN_MASK) {
+
+        *value = (int16_t)((int32_t)raw -
+                           BGMC1210_CSA_LEVELS);
+
+    } else {
+
+        *value = (int16_t)raw;
+    }
+
+    return 0;
+}
+
+int bgmc1210_get_csa_voltage(bgmc1210_id_t id,
+                             bgmc1210_group_t group,
+                             int32_t *voltage_uv){
+
+    int ret;
+    int16_t raw;
+    int32_t voltage_nv;
+
+    bgmc1210_csa_range_t range;
+
+    if (!bgmc1210_is_valid_id(id)) {
+        return -EINVAL;
+    }
+
+    if (!bgmc1210_is_valid_group(group)) {
+        return -EINVAL;
+    }
+
+    if (voltage_uv == NULL) {
+        return -EINVAL;
+    }
+
+    ret = bgmc1210_get_csa_range(id,
+                                 group,
+                                 &range);
+
+    if (ret < 0) {
+        return ret;
+    }
+
+    ret = bgmc1210_get_csa_raw(id,
+                               group,
+                               &raw);
+
+    if (ret < 0) {
+        return ret;
+    }
+
+    voltage_nv = (int32_t)raw * csa_lsb_nv[range];
+
+    if (voltage_nv >= 0) {
+
+        *voltage_uv = (voltage_nv +
+                       BGMC1210_NV_PER_UV / 2) /
+                       BGMC1210_NV_PER_UV;
+
+    } else {
+
+        *voltage_uv = (voltage_nv -
+                       BGMC1210_NV_PER_UV / 2) /
+                       BGMC1210_NV_PER_UV;
+    }
+
+    return 0;
+}
+
+int bgmc1210_get_current(bgmc1210_id_t id,
+                         bgmc1210_group_t group,
+                         int32_t *current_ma){
+
+    int ret;
+    int32_t voltage_uv;
+    uint32_t resistance_uohm;
+    int64_t numerator;
+    int64_t current;
+
+    if (!bgmc1210_is_valid_id(id)) {
+        return -EINVAL;
+    }
+
+    if (!bgmc1210_is_valid_group(group)) {
+        return -EINVAL;
+    }
+
+    if (current_ma == NULL) {
+        return -EINVAL;
+    }
+
+    resistance_uohm = shunt_uohm[id][group];
+
+    if (resistance_uohm == 0) {
+        return -EINVAL;
+    }
+
+    ret = bgmc1210_get_csa_voltage(id,
+                                   group,
+                                   &voltage_uv);
+
+    if (ret < 0) {
+        return ret;
+    }
+
+    numerator = (int64_t)voltage_uv *
+                BGMC1210_MA_PER_A;
+
+    if (numerator >= 0) {
+
+        current = (numerator + resistance_uohm / 2) /
+                   resistance_uohm;
+
+    } else {
+
+        current = (numerator - resistance_uohm / 2) /
+                   resistance_uohm;
+    }
+
+    if (current > INT32_MAX || current < INT32_MIN) {
+        return -ERANGE;
+    }
+
+    *current_ma = (int32_t)current;
+
+    return 0;
+}
+
+int bgmc1210_dac_enable(bgmc1210_id_t id,
+                        bgmc1210_dac_t dac){
+
+    int ret;
+
+    if (!bgmc1210_is_valid_id(id)) {
+        return -EINVAL;
+    }
+
+    if (!bgmc1210_is_valid_dac(dac)) {
+        return -EINVAL;
+    }
+
+    ret = bgmc1210_update_reg(id,
+                             dac_registers[dac],
+                             BGMC1210_DAC_EN_MASK,
+                             BGMC1210_DAC_EN_MASK);
+
+    if (ret < 0) {
+        return ret;
+    }
+
+    LOG_INF("DAC %d enabled for %s",
+            dac, devices_names[id]);
+
+    return 0;
+}
+
+int bgmc1210_dac_disable(bgmc1210_id_t id,
+                         bgmc1210_dac_t dac){
+
+    int ret;
+
+    if (!bgmc1210_is_valid_id(id)) {
+        return -EINVAL;
+    }
+
+    if (!bgmc1210_is_valid_dac(dac)) {
+        return -EINVAL;
+    }
+
+    ret = bgmc1210_update_reg(id,
+                             dac_registers[dac],
+                             BGMC1210_DAC_EN_MASK,
+                             0U);
+
+    if (ret < 0) {
+        return ret;
+    }
+
+    LOG_INF("DAC %d disabled for %s",
+            dac, devices_names[id]);
+
+    return 0;
+}
+
+int bgmc1210_dac_is_enabled(bgmc1210_id_t id,
+                            bgmc1210_dac_t dac,
+                            bool *enabled){
+
+    int ret;
+    uint16_t reg_value;
+
+    if (!bgmc1210_is_valid_id(id)) {
+        return -EINVAL;
+    }
+
+    if (!bgmc1210_is_valid_dac(dac)) {
+        return -EINVAL;
+    }
+
+    if (enabled == NULL) {
+        return -EINVAL;
+    }
+
+    ret = bgmc1210_read_reg(id,
+                           dac_registers[dac],
+                           &reg_value);
+
+    if (ret < 0) {
+        return ret;
+    }
+
+    *enabled = (reg_value & BGMC1210_DAC_EN_MASK) != 0U;
+
+    return 0;
+}
+
+int bgmc1210_set_dac_offset(bgmc1210_id_t id,
+                            bgmc1210_dac_t dac,
+                            int32_t offset_mv){
+
+    int ret;
+    uint16_t reg_value;
+    uint16_t value;
+    uint8_t offset_code;
+
+    bgmc1210_dac_range_t range;
+
+    if (!bgmc1210_is_valid_id(id)) {
+        return -EINVAL;
+    }
+
+    if (!bgmc1210_is_valid_dac(dac)) {
+        return -EINVAL;
+    }
+
+    if (offset_mv < 0) {
+        return -EINVAL;
+    }
+
+    ret = bgmc1210_read_reg(id,
+                           dac_registers[dac],
+                           &reg_value);
+
+    if (ret < 0) {
+        return ret;
+    }
+
+    if (reg_value & BGMC1210_DAC_EN_MASK) {
+        return -EBUSY;
+    }
+
+    range = (bgmc1210_dac_range_t)
+            ((reg_value & BGMC1210_DAC_RNG_MASK)
+             >> BGMC1210_DAC_RNG_SHIFT);
+
+    for (offset_code = 0;
+         offset_code < BGMC1210_DAC_OFFS_COUNT;
+         offset_code++) {
+
+        if (dac_offsets_mv[range][offset_code] == offset_mv) {
+            break;
+        }
+    }
+
+    if (offset_code == BGMC1210_DAC_OFFS_COUNT) {
+        return -ERANGE;
+    }
+
+    value = (uint16_t)offset_code
+            << BGMC1210_DAC_OFFS_SHIFT;
+
+    reg_value = (uint16_t)
+                ((reg_value & ~BGMC1210_DAC_OFFS_MASK) |
+                 (value & BGMC1210_DAC_OFFS_MASK));
+
+    ret = bgmc1210_write_reg(id,
+                            dac_registers[dac],
+                            reg_value);
+
+    if (ret < 0) {
+        return ret;
+    }
+
+    LOG_INF("DAC %d offset configured for %s: %d mV",
+            dac, devices_names[id], offset_mv);
+
+    return 0;
+}
+
+int bgmc1210_get_dac_offset(bgmc1210_id_t id,
+                            bgmc1210_dac_t dac,
+                            int32_t *offset_mv){
+
+    int ret;
+    uint16_t reg_value;
+    int32_t range_mv;
+
+    if (!bgmc1210_is_valid_id(id)) {
+        return -EINVAL;
+    }
+
+    if (!bgmc1210_is_valid_dac(dac)) {
+        return -EINVAL;
+    }
+
+    if (offset_mv == NULL) {
+        return -EINVAL;
+    }
+
+    ret = bgmc1210_read_reg(id,
+                           dac_registers[dac],
+                           &reg_value);
+
+    if (ret < 0) {
+        return ret;
+    }
+
+    ret = bgmc1210_dac_decode_config(reg_value,
+                                    &range_mv,
+                                    offset_mv);
+
+    if (ret < 0) {
+        return ret;
+    }
+
+    return 0;
+}
+
+int bgmc1210_csa_enable(bgmc1210_id_t id,
+                        bgmc1210_group_t group){
+
+    int ret;
+    uint16_t mask;
+
+    if (!bgmc1210_is_valid_id(id)) {
+        return -EINVAL;
+    }
+
+    if (!bgmc1210_is_valid_group(group)) {
+        return -EINVAL;
+    }
+
+    mask = csa_enable_masks[group];
+
+    ret = bgmc1210_update_reg(id,
+                             BGMC1210_REG_ADC_EN,
+                             mask,
+                             mask);
+
+    if (ret < 0) {
+        return ret;
+    }
+
+    LOG_INF("CSA group %s enabled for %s",
+            group == BGMC1210_GROUP_A ? "A" : "B",
+            devices_names[id]);
+
+    return 0;
+}
+
+int bgmc1210_csa_disable(bgmc1210_id_t id,
+                         bgmc1210_group_t group){
+
+    int ret;
+    uint16_t mask;
+
+    if (!bgmc1210_is_valid_id(id)) {
+        return -EINVAL;
+    }
+
+    if (!bgmc1210_is_valid_group(group)) {
+        return -EINVAL;
+    }
+
+    mask = csa_enable_masks[group];
+
+    ret = bgmc1210_update_reg(id,
+                             BGMC1210_REG_ADC_EN,
+                             mask,
+                             0U);
+
+    if (ret < 0) {
+        return ret;
+    }
+
+    LOG_INF("CSA group %s disabled for %s",
+            group == BGMC1210_GROUP_A ? "A" : "B",
+            devices_names[id]);
+
+    return 0;
+}
+
+int bgmc1210_csa_is_enabled(bgmc1210_id_t id,
+                            bgmc1210_group_t group,
+                            bool *enabled){
+
+    int ret;
+    uint16_t reg_value;
+
+    if (!bgmc1210_is_valid_id(id)) {
+        return -EINVAL;
+    }
+
+    if (!bgmc1210_is_valid_group(group)) {
+        return -EINVAL;
+    }
+
+    if (enabled == NULL) {
+        return -EINVAL;
+    }
+
+    ret = bgmc1210_read_reg(id,
+                           BGMC1210_REG_ADC_EN,
+                           &reg_value);
+
+    if (ret < 0) {
+        return ret;
+    }
+
+    *enabled = (reg_value & csa_enable_masks[group]) != 0U;
 
     return 0;
 }

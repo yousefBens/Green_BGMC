@@ -54,6 +54,13 @@
 #define BGMC1210_DAC_RANGE_3V5_MV   3500U
 #define BGMC1210_DAC_RANGE_7V_MV    7000U
 
+#define BGMC1210_DAC_LEVELS          4096U
+
+#define BGMC1210_DAC_OFFS_0_MV       0
+#define BGMC1210_DAC_OFFS_500_MV     500
+#define BGMC1210_DAC_OFFS_1000_MV    1000
+#define BGMC1210_DAC_OFFS_1500_MV    1500
+#define BGMC1210_DAC_OFFS_3000_MV    3000
 
 /********* ADC_EN register fields *********/
 
@@ -83,6 +90,8 @@
 
 #define BGMC1210_CSA_RESOLUTION     12U
 
+#define BGMC1210_CSA_SIGN_MASK       0x0800U
+#define BGMC1210_CSA_LEVELS          4096
 
 /********* CSA range constants *********/
 
@@ -91,6 +100,15 @@
 #define BGMC1210_CSA_RANGE_60MV_UV    60000U
 #define BGMC1210_CSA_RANGE_120MV_UV   120000U
 #define BGMC1210_CSA_RANGE_240MV_UV   240000U
+
+
+#define BGMC1210_CSA_LSB_15MV_NV      9400
+#define BGMC1210_CSA_LSB_30MV_NV     18800
+#define BGMC1210_CSA_LSB_60MV_NV     37600
+#define BGMC1210_CSA_LSB_120MV_NV    75200
+#define BGMC1210_CSA_LSB_240MV_NV   150400
+
+#define BGMC1210_NV_PER_UV           1000
 
 /********* I3C protocol constants *********/
 
@@ -101,5 +119,21 @@
 #define BGMC1210_WRITE_FRAME_SIZE   4U
 #define BGMC1210_READ_ADDR_SIZE     2U
 #define BGMC1210_READ_DATA_SIZE     2U
+
+
+
+#define BGMC1210_MA_PER_A    1000
+
+
+#define BGMC1210_DAC_EN_MASK     0x8000U
+#define BGMC1210_DAC_EN_SHIFT    15U
+
+#define BGMC1210_DAC_OFFS_CODE_0     0U
+#define BGMC1210_DAC_OFFS_CODE_1     1U
+#define BGMC1210_DAC_OFFS_CODE_2     2U
+#define BGMC1210_DAC_OFFS_CODE_3     3U
+
+#define BGMC1210_DAC_OFFS_COUNT      4U
+
 
 #endif

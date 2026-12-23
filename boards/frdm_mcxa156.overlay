@@ -199,9 +199,13 @@
 		reg = <0x40 0x0234 0x00000000>;
 		status = "okay";
 
+
         reset-gpios = <&gpio2 5 GPIO_ACTIVE_LOW>;
         shunt-a-micro-ohms = <10000>;
         shunt-b-micro-ohms = <10000>;
+
+        vref-a-millivolts = <(-5000)>;
+        vref-b-millivolts = <(-5000)>;
 	};
 
 	bgmc1210_u2: bgmc1210@410000023400001000 {
@@ -212,6 +216,9 @@
         reset-gpios = <&gpio2 6 GPIO_ACTIVE_LOW>;
         shunt-a-micro-ohms = <10000>;
         shunt-b-micro-ohms = <10000>;
+
+        vref-a-millivolts = <(-5000)>;
+        vref-b-millivolts = <(-5000)>;
 	};
 
 

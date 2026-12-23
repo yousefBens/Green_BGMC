@@ -2,7 +2,7 @@
 #define BGMC1210_H
 
 #include <stdint.h>
-
+#include <stdbool.h>
 
 /* Device selection */
 
@@ -104,6 +104,27 @@ int bgmc1210_get_dac_voltage(bgmc1210_id_t id,
                             int32_t *voltage_mv);
 
 
+
+
+int bgmc1210_dac_enable(bgmc1210_id_t id,
+                        bgmc1210_dac_t dac);
+
+int bgmc1210_dac_disable(bgmc1210_id_t id,
+                         bgmc1210_dac_t dac);
+
+int bgmc1210_dac_is_enabled(bgmc1210_id_t id,
+                            bgmc1210_dac_t dac,
+                            bool *enabled);
+
+
+int bgmc1210_set_dac_offset(bgmc1210_id_t id,
+                            bgmc1210_dac_t dac,
+                            int32_t offset_mv);
+
+int bgmc1210_get_dac_offset(bgmc1210_id_t id,
+                            bgmc1210_dac_t dac,
+                            int32_t *offset_mv);
+
 /* Current Shunt ADC range configuration */
 
 int bgmc1210_set_csa_range(bgmc1210_id_t id,
@@ -125,6 +146,16 @@ int bgmc1210_get_csa_voltage(bgmc1210_id_t id,
                             bgmc1210_group_t group,
                             int32_t *voltage_uv);
 
+
+int bgmc1210_csa_enable(bgmc1210_id_t id,
+                        bgmc1210_group_t group);
+
+int bgmc1210_csa_disable(bgmc1210_id_t id,
+                         bgmc1210_group_t group);
+
+int bgmc1210_csa_is_enabled(bgmc1210_id_t id,
+                            bgmc1210_group_t group,
+                            bool *enabled);
 
 /* PA current monitoring */
 
