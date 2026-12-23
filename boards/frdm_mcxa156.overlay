@@ -65,7 +65,7 @@
 		};
 	};
 
-	greenwave_lpi3c0_pins: greenwave_lpi3c0_pins {
+	greenwave_i3c0_pins: greenwave_i3c0_pins {
 		group0 {
 			pinmux = <I3C0_SDA_P1_8>,
 				 <I3C0_SCL_P1_9>;
@@ -169,16 +169,47 @@
 
 &i3c0 {
 	status = "okay";
-	pinctrl-0 = <&greenwave_lpi3c0_pins>;
-	pinctrl-names = "default";
 
-	i2c-scl-hz = <DT_FREQ_K(400)>;
-	i3c-scl-hz = <DT_FREQ_M(4)>;
-	i3c-od-scl-hz = <DT_FREQ_K(1500)>;
+    compatible = "nxp,mcux-i3c";
+    reg = <0x40002000 0x1000>;
+    interrupts = <24 0>;
+    clocks = <&syscon MCUX_I3C_CLK>;
 
-	p3t1755: p3t1755@4800000236152a0090 {
-		compatible = "nxp,p3t1755";
-		reg = <0x48 0x0236 0x152a0090>;
+    clk-divider = <4>;
+    clk-divider-tc = <1>;
+    clk-divider-slow = <1>;
+
+    pinctrl-0 = <&greenwave_i3c0_pins>;
+    pinctrl-names = "default";
+
+    i2c-scl-hz = <400000>;
+    i3c-scl-hz = <4000000>;
+    i3c-od-scl-hz = <1500000>;
+
+    od-thigh-min-ns = <24>;
+    od-tlow-min-ns = <200>;
+
+    #address-cells = <3>;
+    #size-cells = <0>;
+
+	bgmc1210_u1: bgmc1210@400000023400000000 {
+		compatible = "infineon,bgmc1210";
+		reg = <0x40 0x0234 0x00000000>;
 		status = "okay";
+
+        reset-gpios = <&gpio2 5 GPIO_ACTIVE_LOW>;
+        shunt-a-micro-ohms = <10000>;
+        shunt-b-micro-ohms = <10000>;
 	};
+
+	bgmc1210_u2: bgmc1210@410000023400001000 {
+		compatible = "infineon,bgmc1210";
+		reg = <0x41 0x0234 0x00001000>;
+		status = "okay";
+
+        reset-gpios = <&gpio2 6 GPIO_ACTIVE_LOW>;
+        shunt-a-micro-ohms = <10000>;
+        shunt-b-micro-ohms = <10000>;
+	};
+
 };

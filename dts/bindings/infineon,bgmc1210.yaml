@@ -1,0 +1,21 @@
+description: infineon BGMC1210 Control PA
+
+compatible: "infineon,bgmc1210"
+
+include: i3c-device.yaml
+
+properties:
+  reset-gpios:
+    type: phandle-array
+    required: true
+    description: Active-low hardware reset signal
+  
+  shunt-a-micro-ohms:
+    type: int
+    required: true
+    description: Group A current sense shunt resistance
+
+  shunt-b-micro-ohms:
+    type: int
+    required: true
+    description: Group B current sense shunt resistance
