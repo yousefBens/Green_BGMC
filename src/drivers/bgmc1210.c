@@ -386,10 +386,13 @@ int bgmc1210_init(void){
         return ret;
     }
 
-    ret = bgmc1210_check_device((bgmc1210_id_t)i);
+    for (int i = 0; i < BGMC1210_COUNT; i++) {
 
-    if (ret < 0) {
-        return ret;
+        ret = bgmc1210_check_device((bgmc1210_id_t)i);
+
+        if (ret < 0) {
+            return ret;
+        }
     }
 
     LOG_INF("BGMC1210 initialization successful");
