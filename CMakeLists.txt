@@ -13,4 +13,5 @@ target_sources(app PRIVATE
     src/drivers/mcp4552.c
     src/drivers/vgs_control.c
     src/drivers/adc_monitor.c
+    src/drivers/bgmc1210.c
 )
